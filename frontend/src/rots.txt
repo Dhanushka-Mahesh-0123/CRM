@@ -1,0 +1,167 @@
+import { Route, Routes } from "react-router";
+import ProtectedRoute from "./components/ProtectedRoute"; // You'll need to create this component
+
+//public pages
+import Home from "./pages/Home";
+import NotFoundPage from "./pages/NotFoundPage";
+import UnauthorizedPage from "./pages/UnauthorizedPage";
+import CustomerLogin from "./pages/auth/CustomerLogin";
+import EmployeeLogin from "./pages/auth/EmployeeLogin";
+
+//customer
+import CustomerLayout from "./layouts/CustomerLayout";
+import DashboardCustomer from "./pages/customer/dashboard";
+import Projects from "./pages/customer/project";
+import Tasks from "./pages/customer/task";
+import CustomerProfile from "./pages/customer/profile";
+import ProjectTasksList from "./pages/customer/project/ProjectTasks"
+
+//employee
+import EmployeeLayout from "./layouts/EmployeeLayout";
+import DashboardEmployee from "./pages/employee/dashboard";
+import ProjectsList from "./pages/employee/projectManage";
+import CustomerList from "./pages/employee/customerManage";
+import EmployeeList from "./pages/employee/employeeManage";
+import UserList from "./pages/employee/userManage";
+import TaskList from "./pages/employee/taskManage";
+import EmployeeProfile from "./pages/employee/profile";
+import CustomerDetails from "./pages/employee/customerManage/CustomerDetails";
+import ProjectDetails from "./pages/employee/projectManage/ProjectDetails";
+import TaskDetails from "./pages/employee/taskManage/TaskDetails";
+
+const App = () => {
+  return (
+    <div>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/" element={<Home />} />
+        <Route path="*" element={<NotFoundPage />} />
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        <Route path="/customer-login" element={<CustomerLogin />} />
+        <Route path="/employee-login" element={<EmployeeLogin />} />
+
+        {/* Customer Routes - Role 0 */}
+        <Route
+          path="/customer"
+          element={
+            <ProtectedRoute allowedRoles={[0]}>
+              <CustomerLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="dashboard" element={<DashboardCustomer />} />
+          <Route path="projects" element={<Projects />} />
+          <Route path="tasks" element={<Tasks />} />
+          <Route path="profile" element={<CustomerProfile />} />
+          <Route path="projects/:id" element={<ProjectTasksList />} />
+        </Route>
+
+        {/* Employee Routes - Different roles: 1=admin, 2=developer, 3=hr, 4=manager */}
+        <Route
+          path="/employee"
+          element={
+            <ProtectedRoute allowedRoles={[1, 2, 3, 4]}>
+              <EmployeeLayout />
+            </ProtectedRoute>
+          }
+        >
+          {/* Dashboard - All employee roles can access */}
+          <Route 
+            path="dashboard" 
+            element={
+              <ProtectedRoute allowedRoles={[1, 2, 3, 4]}>
+                <DashboardEmployee />
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Projects - Admin and Developer only */}
+          <Route 
+            path="projects" 
+            element={
+              <ProtectedRoute allowedRoles={[1, 2]}>
+                <ProjectsList />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="projects/:id" 
+            element={
+              <ProtectedRoute allowedRoles={[1, 2]}>
+                <ProjectDetails />
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Customers - Admin and Developer only */}
+          <Route 
+            path="customers" 
+            element={
+              <ProtectedRoute allowedRoles={[1, 2]}>
+                <CustomerList />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="customers/:id" 
+            element={
+              <ProtectedRoute allowedRoles={[1, 2]}>
+                <CustomerDetails />
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Employees - Admin and HR only */}
+          <Route 
+            path="employees" 
+            element={
+              <ProtectedRoute allowedRoles={[1, 3]}>
+                <EmployeeList />
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Users - Admin only */}
+          <Route 
+            path="users" 
+            element={
+              <ProtectedRoute allowedRoles={[1]}>
+                <UserList />
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Tasks - Admin, Developer, and Manager */}
+          <Route 
+            path="tasks" 
+            element={
+              <ProtectedRoute allowedRoles={[1, 2, 4]}>
+                <TaskList />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="tasks/:id" 
+            element={
+              <ProtectedRoute allowedRoles={[1, 2, 4]}>
+                <TaskDetails />
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Profile - All employee roles can access */}
+          <Route 
+            path="profile" 
+            element={
+              <ProtectedRoute allowedRoles={[1, 2, 3, 4]}>
+                <EmployeeProfile />
+              </ProtectedRoute>
+            } 
+          />
+        </Route>
+      </Routes>
+    </div>
+  );
+};
+
+export default App;
